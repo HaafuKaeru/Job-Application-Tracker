@@ -2,7 +2,7 @@
 **/.env
 **/__pycache__/
 .idea/
-**/instance/
+instance/
 *Db.*
 *.jpg
 *.png
