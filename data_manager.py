@@ -1,53 +1,50 @@
 from flask import Blueprint, redirect, url_for, render_template, request
 from sql import JobListing, dataset
 from forms import AutoEntry, ManualEntry, EditEntry
+from tools_manager import write_into_csv
 from web_scraper import LinkedinScraper, TotalJobsScraper, ReedScraper, WelcomeToTheJungleScraper
 from date_calculator import DateCalculator
 from logger import logger
-import csv
-import datetime as dt
 
 
 db = dataset.db
 data = Blueprint("data", __name__)
 
 
-@data.route("/tools/import-from-csv")
-def import_from_csv():
-    # TODO: add file selector
-    filename = "job_applications.csv"
-    with open(filename, newline="") as csvfile:
-        file_reader = csv.reader(csvfile)
-        header = next(file_reader, None)
-        for line in file_reader:
-            entry = JobListing(
-                **{header[i]: line[i] for i in range(len(line))}
-            )
-            entry.date = dt.datetime.strptime(entry.date, "%d/%m/%Y")
-            db.session.add(entry)
-            db.session.commit()
-    return redirect(url_for("tools"))
+# helper functions
+
+def insert_new_entry(company, is_recruiter, role, link, location, site) -> None:
+    if is_recruiter.lower() == "yes":
+        company = f"N/A [{company}]"
+    date = DateCalculator().get_date()
+
+    new_entry = JobListing(
+        company = company,
+        role = role,
+        link = link,
+        location = location,
+        date = date,
+        site = site,
+        cv_stage = "",
+        interview_stage = "",
+    )
+    db.session.add(new_entry)
+    db.session.commit()
+    logger.info("New job application entry added.")
 
 
-@data.route("/tools/export-to-csv")
-def export_to_csv():
-    # TODO: implement csv exporter
-    pass
+# flask routes
 
-
-@data.route("/tools/database")
+@data.route("/database")
 def database():
     sort = request.args.get("sort_by")
     table = dataset.sort_by(sort)
+    # create backup csv file each time this page is rendered
+    write_into_csv(f"instance/backup/job-listings.csv")  # only works on hard refresh?
     return render_template("database.html", table=table, sort_by=dataset.sorted_by)
 
 
-@data.route("/tools/database/add")
-def add():
-    return render_template("add.html", auto_form=AutoEntry())
-
-
-@data.route("/tools/database/add", methods=['POST'])
+@data.route("/database/add-auto", methods=['GET', 'POST'])
 def add_auto():
     auto_form = AutoEntry()
     if auto_form.validate_on_submit():
@@ -64,69 +61,35 @@ def add_auto():
         else:
             logger.error("Automatic web scraping is not supported for this website.")
             return redirect(url_for("data.add_manual", url=link, is_recruiter=auto_form.is_recruiter.data))
-
-        company_name = page_scraper.get_company_name()
-        is_recruiter = auto_form.is_recruiter.data
-        if is_recruiter.lower() == "yes":
-            company_name = f"N/A [{company_name}]"
-
-        location = page_scraper.get_location()
-        position_name = page_scraper.get_position_name()
-
-        date_calculator = DateCalculator()
-        date = date_calculator.get_date()
-
-        new_entry = JobListing(
-            company = company_name,
-            role = position_name,
-            link = link,
-            location = location,
-            date = date,
-            site = page_scraper.site,
-            cv_stage = "",
-            interview_stage = "",
+        insert_new_entry(
+            company      = page_scraper.get_company_name(),
+            is_recruiter = auto_form.is_recruiter.data,
+            role         = page_scraper.get_position_name(),
+            link         = link,
+            location     = page_scraper.get_location(),
+            site         = page_scraper.site
         )
-        db.session.add(new_entry)
-        db.session.commit()
-        logger.info("New job application entry added.")
         return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+    return render_template("add-auto.html", auto_form=auto_form)
 
-    return render_template("add.html", auto_form=auto_form)
 
-
-@data.route("/tools/database/add-manual", methods=['GET', 'POST'])
+@data.route("/database/add-manual", methods=['GET', 'POST'])
 def add_manual():
     manual_form = ManualEntry()
     if manual_form.validate_on_submit():
-
-        url = request.args.get("url")
-        is_recruiter = request.args.get("is_recruiter")
-        company_name = manual_form.company.data
-        if is_recruiter.lower() == "yes":
-            company_name = f"N/A [{company_name}]"
-
-        date_calculator = DateCalculator()
-        date = date_calculator.get_date()
-
-        new_entry = JobListing(
-            company = company_name,
-            role = manual_form.role.data,
-            link = url,
-            location = manual_form.location.data,
-            date = date,
-            site = manual_form.website.data,
-            cv_stage = "",
-            interview_stage = "",
+        insert_new_entry(
+            company      = manual_form.company.data,
+            is_recruiter = request.args.get("is_recruiter"),
+            role         = manual_form.role.data,
+            link         = request.args.get("url"),
+            location     = manual_form.location.data,
+            site         = manual_form.website.data
         )
-        db.session.add(new_entry)
-        db.session.commit()
-        logger.info("New job application entry added.")
         return redirect(url_for("data.database", sort_by=dataset.sorted_by))
-
     return render_template("add-manual.html", manual_form=manual_form)
 
 
-@data.route("/tools/database/edit", methods=['GET', 'POST'])
+@data.route("/database/edit", methods=['GET', 'POST'])
 def edit():
     _id = request.args.get("id")
     entry_to_edit = db.get_or_404(JobListing, _id)
@@ -153,18 +116,14 @@ def edit():
     return render_template("edit.html", id=_id, edit_form=edit_form)
 
 
-@data.route("/tools/database/remove")
+@data.route("/database/remove")
 def remove():
+    """
+    Remove a single entry from database
+    """
     _id = request.args.get("id")
     entry_to_remove = db.get_or_404(JobListing, _id)
     db.session.delete(entry_to_remove)
     db.session.commit()
     logger.info("Job application entry removed.")
     return redirect(url_for("data.database", sort_by=dataset.sorted_by))
-
-
-@data.route("/tools/delete")
-def delete():
-    JobListing.query.delete()
-    db.session.commit()
-    return redirect(url_for("tools"))

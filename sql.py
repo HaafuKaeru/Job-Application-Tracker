@@ -1,5 +1,5 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, String, Date, or_
+from sqlalchemy import Integer, String, Date
 from flask_sqlalchemy import SQLAlchemy
 
 

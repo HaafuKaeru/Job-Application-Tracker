@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_form %}
 
 {% block title %}
   Tools
@@ -20,7 +21,7 @@
         <p class="lead">
           Export all the data to a .csv file.
         </p>
-        <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
+        <a href="{{ url_for('tools.export_to_csv') }}" class="btn btn-info btn-lg">
           Export
         </a>
       </div>
@@ -31,12 +32,13 @@
       <div class="container p-5 bg-body-tertiary rounded-3">
         <h2>Import from CSV</h2>
         <p class="lead">
-          Transfer data from a valid csv file to the database. <br>
-          Currently, the button below just pushes whatever is in <code>/app/job_applications.csv</code>.
+          Copy data from a valid csv file to the database. <br>
         </p>
-        <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
-          Import
-        </a>
+        <div class="row">
+          <div class="col">
+            {{ render_form(import_form, action=url_for('tools.import_from_csv'), novalidate=True) }}
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -47,7 +49,7 @@
         <p class="lead">
           The button below deletes the whole database. Use carefully!
         </p>
-        <a href="{{ url_for('data.delete') }}" class="btn btn-danger btn-lg add-margin">
+        <a href="{{ url_for('tools.delete') }}" class="btn btn-danger btn-lg add-margin">
           Delete
         </a>
       </div>

@@ -1,5 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, URLField,SelectField, SubmitField
+from flask_wtf.file import FileField, FileRequired
+from wtforms import StringField, URLField, SelectField, SubmitField
 from wtforms.validators import InputRequired, URL
 
 
@@ -30,3 +31,8 @@ class EditEntry(FlaskForm):
     cv_stage = StringField("Did you pass the CV stage?")
     interview_stage = StringField("Did you get any interview?")
     submit = SubmitField("Confirm Changes")
+
+
+class ImportCSV(FlaskForm):
+    file = FileField("Select the file to import", validators=[FileRequired()])  # filerequired not working?
+    submit = SubmitField("Import")

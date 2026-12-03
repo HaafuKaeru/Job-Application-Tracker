@@ -2,10 +2,12 @@ from flask import Flask, render_template
 from flask_bootstrap import Bootstrap5
 from sql import dataset
 from data_manager import data
+from tools_manager import tools
 
 
 app = Flask(__name__)
 app.register_blueprint(data)
+app.register_blueprint(tools)
 app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///job-listings.db'
 
@@ -37,11 +39,6 @@ def home():
 @app.route("/stats")
 def stats():
     return render_template("stats.html")
-
-
-@app.route("/tools")
-def tools():
-    return render_template("tools.html")
 
 
 @app.route("/about")

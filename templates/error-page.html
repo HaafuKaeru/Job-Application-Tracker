@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Error
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <h1>Error!</h1>
+  <p class="lead">{{ python_error }}</p>
+  <p class="lead">{{ custom_msg }}</p>
+</div>
+{% endblock %}
