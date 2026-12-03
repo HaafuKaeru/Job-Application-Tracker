@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_form %}
+
+{% block title %}
+  Add Data
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row my-4">
+    <div class="col">
+      <h1>Add</h1>
+      <p class="lead">
+        Sorry, automatic web scraping is not support for this website yet. Please fill in the information manually.
+      </p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="container p-5 bg-body-tertiary rounded-3">
+        <div class="row">
+          <div class="col">
+            {{ render_form(manual_form, novalidate=True) }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

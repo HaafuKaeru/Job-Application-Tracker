@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block title %}
+  Edit Data
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row my-4">
+    <div class="col">
+      <h1>Edit </h1>
+      <p class="lead">
+        Editing the "{{edit_form.role.data}}" job application for {{ edit_form.company.data }} (ID#{{ id }}).
+      </p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="container p-5 bg-body-tertiary rounded-3">
+        <div class="row">
+          <div class="col">
+            <form action="{{ url_for('data.edit', id=id) }}" method="post" novalidate>
+              {{ edit_form.csrf_token() }}
+              {{ render_field(edit_form.company) }}
+              {{ render_field(edit_form.role) }}
+              {{ render_field(edit_form.location) }}
+              {{ render_field(edit_form.website) }}
+              {{ render_field(edit_form.url) }}
+              {{ render_field(edit_form.cv_stage) }}
+              {{ render_field(edit_form.interview_stage) }}
+              {{ render_field(edit_form.submit) }}
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row my-5">
+  <div class="col">
+    <h2>
+      Remove from database
+    </h2>
+    <a role="button" class="btn btn-danger btn-lg my-3" href="{{ url_for('data.remove', id=id) }}">
+      Remove
+    </a>
+  </div>
+</div>
+</div>
+{% endblock %}
