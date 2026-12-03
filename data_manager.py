@@ -14,6 +14,7 @@ data = Blueprint("data", __name__)
 
 @data.route("/tools/import-from-csv")
 def import_from_csv():
+    # TODO: add file selector
     filename = "job_applications.csv"
     with open(filename, newline="") as csvfile:
         file_reader = csv.reader(csvfile)

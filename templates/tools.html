@@ -5,38 +5,53 @@
 {% endblock %}
 
 {% block content %}
-<br>
-<br>
-<div class="container p-5 bg-body-tertiary rounded-3">
-  <h2>Export to CSV</h2>
-  <p class="lead">
-    Export all the data to a .csv file.
-  </p>
-  <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
-    Export
-  </a>
-</div>
-<br>
-<br>
-<div class="container p-5 bg-body-tertiary rounded-3">
-  <h2>Import from CSV</h2>
-  <p class="lead">
-    Transfer data from a valid csv file to the database. <br>
-    Currently, the button below just pushes whatever is in <code>/app/job_applications.csv</code>.
-  </p>
-  <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
-    Import
-  </a>
-</div>
-<br>
-<br>
-<div class="container p-5 bg-body-tertiary rounded-3">
-  <h2>Delete Data</h2>
-  <p class="lead">
-    The button below deletes the whole database. Use carefully!
-  </p>
-  <a href="{{ url_for('data.delete') }}" class="btn btn-danger btn-lg add-margin">
-    Delete
-  </a>
+<div class="container">
+  <div class="row justify-content-start mt-4">
+    <div class="col">
+      <h1>
+      Tools
+      </h1>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col">
+      <div class="container p-5 bg-body-tertiary rounded-3">
+        <h2>Export to CSV</h2>
+        <p class="lead">
+          Export all the data to a .csv file.
+        </p>
+        <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
+          Export
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col">
+      <div class="container p-5 bg-body-tertiary rounded-3">
+        <h2>Import from CSV</h2>
+        <p class="lead">
+          Transfer data from a valid csv file to the database. <br>
+          Currently, the button below just pushes whatever is in <code>/app/job_applications.csv</code>.
+        </p>
+        <a href="{{ url_for('data.import_from_csv') }}" class="btn btn-info btn-lg">
+          Import
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col">
+      <div class="container p-5 bg-body-tertiary rounded-3">
+        <h2>Delete Database</h2>
+        <p class="lead">
+          The button below deletes the whole database. Use carefully!
+        </p>
+        <a href="{{ url_for('data.delete') }}" class="btn btn-danger btn-lg add-margin">
+          Delete
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
