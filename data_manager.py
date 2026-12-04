@@ -1,7 +1,7 @@
 from flask import Blueprint, redirect, url_for, render_template, request
 from sql import JobListing, dataset
 from forms import AutoEntry, ManualEntry, EditEntry
-from tools_manager import write_into_csv
+from tools_manager import backup_on_post
 from web_scraper import LinkedinScraper, TotalJobsScraper, ReedScraper, WelcomeToTheJungleScraper
 from date_calculator import DateCalculator
 from logger import logger
@@ -39,12 +39,11 @@ def insert_new_entry(company, is_recruiter, role, link, location, site) -> None:
 def database():
     sort = request.args.get("sort_by")
     table = dataset.sort_by(sort)
-    # create backup csv file each time this page is rendered
-    write_into_csv(f"instance/backup/job-listings.csv")  # only works on hard refresh?
     return render_template("database.html", table=table, sort_by=dataset.sorted_by)
 
 
 @data.route("/database/add-auto", methods=['GET', 'POST'])
+@backup_on_post
 def add_auto():
     auto_form = AutoEntry()
     if auto_form.validate_on_submit():
@@ -74,6 +73,7 @@ def add_auto():
 
 
 @data.route("/database/add-manual", methods=['GET', 'POST'])
+@backup_on_post
 def add_manual():
     manual_form = ManualEntry()
     if manual_form.validate_on_submit():
@@ -90,6 +90,7 @@ def add_manual():
 
 
 @data.route("/database/edit", methods=['GET', 'POST'])
+@backup_on_post
 def edit():
     _id = request.args.get("id")
     entry_to_edit = db.get_or_404(JobListing, _id)

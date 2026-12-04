@@ -3,6 +3,7 @@ from sql import JobListing, dataset
 from date_calculator import DateCalculator
 from forms import ImportCSV
 from logger import logger
+from functools import wraps
 import csv
 import datetime as dt
 import pathlib
@@ -12,7 +13,7 @@ db = dataset.db
 tools = Blueprint("tools", __name__)
 
 
-# helper functions
+# helper functions and decorators
 
 def write_into_csv(filename: str) -> None | str:
     try:
@@ -31,11 +32,24 @@ def write_into_csv(filename: str) -> None | str:
             file_writer.writerow(("company", "role", "link", "location", "date", "site", "cv_stage", "interview_stage"))
             for row in query:
                 file_writer.writerow(row)
-        print(f"Successfully created {filename}")
+        print(f"Successfully created '{filename}'")
         # logger.info(f"Successfully created {filename}")  # not working...
     except PermissionError as e:
         msg = f"The csv file with name {filename} is currently open. Please close it and refresh the page."
         return render_template("error-page.html", python_error=e, custom_msg=msg)
+
+
+def backup_on_post(func):  # does not work 100% of the time, why?
+    @wraps(func)
+    def wrapper():
+        if request.method == 'POST':
+            write_into_csv(f"instance/backup/job-listings.csv")
+            obj = DateCalculator()
+            date = obj.get_date()
+            time = obj.get_time()
+            print(f"Latest backup: {date} {time}")
+        return func()
+    return wrapper
 
 
 # flask routes

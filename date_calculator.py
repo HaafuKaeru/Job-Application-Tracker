@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date, time
 import numpy as np
 
 
@@ -9,11 +9,13 @@ class DateCalculator:
     def __init__(self):
         self.now = datetime.now()
 
-    def get_date(self) -> datetime:
-        if self.now.hour < 5:  # before 5am
+    def get_date(self, string=False) -> date | str:
+        if self.now.hour < 5:  # between 0am and 5am
             return self._get_yesterday()
-        date = self.now.date()
-        return datetime.strptime(str(date), "%Y-%m-%d")
+        d = self.now.date()
+        if string:
+            return str(d)
+        return d
 
     def _get_yesterday(self) -> str:
         # TODO: currently not working
@@ -26,3 +28,9 @@ class DateCalculator:
         day = str(yesterday).split("-")[2].replace("0", "")
         correct_date = day + "/" + month
         return correct_date
+
+    def get_time(self, string=False) -> time | str:
+        t = self.now.time().replace(microsecond=0)
+        if string:
+            return str(t)
+        return t
