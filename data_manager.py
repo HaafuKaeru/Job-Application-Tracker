@@ -37,8 +37,9 @@ def insert_new_entry(company, is_recruiter, role, link, location, site) -> None:
 @data.route("/database")
 def database():
     sort = request.args.get("sort_by")
-    table = dataset.sort_by(sort)
-    return render_template("database.html", table=table, sort_by=dataset.sorted_by)
+    order = request.args.get("order")
+    table = dataset.sort_by(sort, order)
+    return render_template("database.html", table=table, sort_by=dataset.sorted_by, order=dataset.sorted_order)
 
 
 @data.route("/database/add-auto", methods=['GET', 'POST'])
@@ -67,7 +68,7 @@ def add_auto():
             location     = page_scraper.get_location(),
             site         = page_scraper.site
         )
-        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by, order=dataset.sorted_order))
     return render_template("add-auto.html", auto_form=auto_form)
 
 
@@ -84,7 +85,7 @@ def add_manual():
             location     = manual_form.location.data,
             site         = manual_form.website.data
         )
-        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by, order=dataset.sorted_order))
     return render_template("add-manual.html", manual_form=manual_form)
 
 
@@ -110,7 +111,7 @@ def edit():
         entry_to_edit.interview_invited = edit_form.interview_invited.data
         db.session.commit()
         logger.info("Job application entry edited.")
-        return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+        return redirect(url_for("data.database", sort_by=dataset.sorted_by, order=dataset.sorted_order))
     return render_template("edit.html", id=_id, edit_form=edit_form)
 
 
@@ -124,4 +125,4 @@ def remove():
     db.session.delete(entry_to_remove)
     db.session.commit()
     logger.info("Job application entry removed.")
-    return redirect(url_for("data.database", sort_by=dataset.sorted_by))
+    return redirect(url_for("data.database", sort_by=dataset.sorted_by, order=dataset.sorted_order))

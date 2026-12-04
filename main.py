@@ -29,7 +29,7 @@ def home():
         "cv_rejected": dataset.count_cv_rejected(),
         "interviews": dataset.count_interviews(),
     }
-    return render_template("index.html", sort=dataset.sorted_by, **info)
+    return render_template("index.html", sort=dataset.sorted_by, order=dataset.sorted_order, **info)
 
 
 @app.route("/stats")

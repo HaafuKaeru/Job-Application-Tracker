@@ -9,7 +9,7 @@
     <div class="collapse navbar-collapse" id="navbarColor03">
       <ul class="navbar-nav ms-auto">
         <li class="nav-item px-2">
-          <a class="nav-link" href="{{ url_for('data.database', sort_by='date') }}">Data</a>
+          <a class="nav-link" href="{{ url_for('data.database', sort_by='date', order='asc') }}">Data</a>
         </li>
         <li class="nav-item px-2">
           <a class="nav-link" href="{{ url_for('stats') }}">Stats</a>

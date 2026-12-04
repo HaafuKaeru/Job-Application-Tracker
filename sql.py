@@ -29,8 +29,9 @@ class DataSet:
     def __init__(self):
         self.db = db
         self.sorted_by = "date"
+        self.sorted_order = "asc"
 
-    def sort_by(self, sort: str) -> list[JobListing]:
+    def sort_by(self, sort: str, order: str) -> list[JobListing]:
         table = []
         if sort == "company":
             key = JobListing.company
@@ -40,9 +41,12 @@ class DataSet:
             key = JobListing.location
         else:
             key = JobListing.date
+        if order == "desc":
+            key = key.desc()
         for entry in self.db.session.query(JobListing).order_by(key):
             table.append(entry)
         self.sorted_by = sort
+        self.sorted_order = order
         return table
 
     def count_all(self) -> int:
