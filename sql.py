@@ -1,6 +1,7 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Date
+from sqlalchemy import Date, and_
 from flask_sqlalchemy import SQLAlchemy
+from date_calculator import DateCalculator
 
 
 # create database
@@ -30,6 +31,7 @@ class DataSet:
         self.db = db
         self.sorted_by = "date"
         self.sorted_order = "asc"
+        self.date_class = DateCalculator()
 
     def sort_by(self, sort: str, order: str) -> list[JobListing]:
         table = []
@@ -53,8 +55,12 @@ class DataSet:
         return self.db.session.query(JobListing.id).count()
 
     def count_ghosted(self) -> int:
-        # TODO: this should only count empty entries after 4 weeks of submission
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == ""))
+        threshold_day = self.date_class.get_past_date(6, "W")  # older than 6 weeks = ghosted
+        results = self.db.session.execute(
+            self.db.select(JobListing)
+            .where(JobListing.interview_invited == "")
+            .where(JobListing.date < threshold_day)
+        )
         return len(list(results.scalars()))
 
     def count_cv_rejected(self):

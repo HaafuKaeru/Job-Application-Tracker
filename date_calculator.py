@@ -3,9 +3,7 @@ import numpy as np
 
 
 class DateCalculator:
-    """
-    Class to figure out the date
-    """
+
     def __init__(self):
         self.now = datetime.now()
 
@@ -34,3 +32,12 @@ class DateCalculator:
         if string:
             return str(t)
         return t
+
+    def get_past_date(self, quantity: int, unit: str):
+        day = np.subtract(
+            np.datetime64(self.now.date()),
+            np.timedelta64(quantity, unit),
+            casting="unsafe"
+        )
+        day = datetime.strptime(str(day), "%Y-%m-%d")
+        return day.date()
