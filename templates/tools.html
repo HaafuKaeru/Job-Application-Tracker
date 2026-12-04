@@ -19,7 +19,7 @@
       <div class="container p-5 bg-body-tertiary rounded-3">
         <h2>Export to CSV</h2>
         <p class="lead">
-          Export all the data to a .csv file.
+          Export all the data to a .csv file. This will be saved in the Downloads folder (Windows).
         </p>
         <a href="{{ url_for('tools.export_to_csv') }}" class="btn btn-info btn-lg">
           Export
@@ -36,6 +36,7 @@
         </p>
         <div class="row">
           <div class="col">
+            <!--put file selector and submit button on same row and increase button size-->
             {{ render_form(import_form, action=url_for('tools.import_from_csv'), novalidate=True) }}
           </div>
         </div>
