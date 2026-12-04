@@ -25,8 +25,7 @@ def insert_new_entry(company, is_recruiter, role, link, location, site) -> None:
         location = location,
         date = date,
         site = site,
-        cv_stage = "",
-        interview_stage = "",
+        interview_invited = "",
     )
     db.session.add(new_entry)
     db.session.commit()
@@ -100,8 +99,7 @@ def edit():
         location = entry_to_edit.location,
         website = entry_to_edit.site,
         url = entry_to_edit.link,
-        cv_stage = entry_to_edit.cv_stage,
-        interview_stage = entry_to_edit.interview_stage
+        interview_invited = entry_to_edit.interview_invited
     )
     if edit_form.validate_on_submit():
         entry_to_edit.company = edit_form.company.data
@@ -109,8 +107,7 @@ def edit():
         entry_to_edit.location = edit_form.location.data
         entry_to_edit.website = edit_form.website.data
         entry_to_edit.url = edit_form.url.data
-        entry_to_edit.cv_stage = edit_form.cv_stage.data
-        entry_to_edit.interview_stage = edit_form.interview_stage.data
+        entry_to_edit.interview_invited = edit_form.interview_invited.data
         db.session.commit()
         logger.info("Job application entry edited.")
         return redirect(url_for("data.database", sort_by=dataset.sorted_by))

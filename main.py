@@ -23,15 +23,11 @@ with app.app_context():
 
 @app.route("/")
 def home():
-    total = dataset.count_all()
-    ghosted = dataset.count_ghosted()
-    cv_rejected = dataset.count_cv_rejected()
-    interviews = dataset.count_interviews()
     info = {
-        "total": total,
-        "ghosted": ghosted,
-        "cv_rejected": cv_rejected,
-        "interviews": interviews,
+        "total": dataset.count_all(),
+        "ghosted": dataset.count_ghosted(),
+        "cv_rejected": dataset.count_cv_rejected(),
+        "interviews": dataset.count_interviews(),
     }
     return render_template("index.html", sort=dataset.sorted_by, **info)
 

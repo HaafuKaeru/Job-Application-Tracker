@@ -25,8 +25,7 @@ def write_into_csv(filename: str) -> None | str:
                 JobListing.location,
                 JobListing.date,
                 JobListing.site,
-                JobListing.cv_stage,
-                JobListing.interview_stage,
+                JobListing.interview_invited,
             )
             file_writer = csv.writer(csvfile)
             file_writer.writerow(("company", "role", "link", "location", "date", "site", "cv_stage", "interview_stage"))
@@ -61,13 +60,12 @@ def tools_page():
 
 @tools.route("/tools/export-to-csv")
 def export_to_csv():
-    today = DateCalculator().get_date().date()
+    today = DateCalculator().get_date()
     # export to Downloads folder in windows
     downloads_dir = str(pathlib.Path.home() / "Downloads")
-    filename = downloads_dir + f"\Job-Applications-Data-{str(today)}.csv"
+    filename = downloads_dir + f"\Job-Applications-Data-{today}.csv"
     write_into_csv(filename)
-
-    return redirect(url_for("tools"))
+    return redirect(url_for("tools.tools_page"))
 
 
 @tools.route("/tools/import-from-csv", methods=['POST'])
@@ -75,7 +73,6 @@ def import_from_csv():
     # TODO: dive into: https://blog.miguelgrinberg.com/post/handling-file-uploads-with-flask
     import_form = ImportCSV()
     if import_form.validate_on_submit():
-        a = import_form.file.data.path
         filename = 'instance/' + import_form.file.data.filename
         if "csv" in filename:
             with open(filename, newline='') as csvfile:
@@ -88,7 +85,8 @@ def import_from_csv():
                     entry.date = dt.datetime.strptime(entry.date, "%d/%m/%Y")
                     db.session.add(entry)
                     db.session.commit()
-    return redirect(url_for("tools"))
+            print("Successfully imported the data.")
+    return redirect(url_for("tools.tools_page"))
 
 
 @tools.route("/tools/delete")
@@ -98,4 +96,4 @@ def delete():
     """
     JobListing.query.delete()
     db.session.commit()
-    return redirect(url_for("tools"))
+    return redirect(url_for("tools.tools_page"))

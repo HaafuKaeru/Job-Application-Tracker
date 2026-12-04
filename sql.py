@@ -9,6 +9,7 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 
+
 # configure table
 class JobListing(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -16,10 +17,9 @@ class JobListing(db.Model):
     role: Mapped[str]
     link: Mapped[str]
     location: Mapped[str]
-    date: Mapped[str]
+    date: Mapped[str] = mapped_column(Date)
     site: Mapped[str]
-    cv_stage: Mapped[str | None]
-    interview_stage: Mapped[str | None]
+    interview_invited: Mapped[str | None]
 
 
 class DataSet:
@@ -50,21 +50,17 @@ class DataSet:
 
     def count_ghosted(self) -> int:
         # TODO: this should only count empty entries after 4 weeks of submission
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.cv_stage == ""))
+        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == ""))
         return len(list(results.scalars()))
 
-    def count_cv_accepted(self) -> int:
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.cv_stage == "Yes")).scalars()
-        return len(list(results))
-
     def count_cv_rejected(self):
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.cv_stage == "No")).scalars()
+        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == "No")).scalars()
         return len(list(results))
 
     def count_interviews(self) -> int:
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_stage == "Yes")).scalars()
+        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == "Yes")).scalars()
         return len(list(results))
 
 
-# single instance used in all modules
+# unique instance used in all modules
 dataset = DataSet()

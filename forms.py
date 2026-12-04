@@ -28,8 +28,7 @@ class EditEntry(FlaskForm):
     location = StringField("Job Location", validators=[InputRequired()])
     website = StringField("Job Board Website", validators=[InputRequired()])
     url = URLField("Job Posting Link", validators=[InputRequired(), URL()])
-    cv_stage = StringField("Did you pass the CV stage?")
-    interview_stage = StringField("Did you get any interview?")
+    interview_invited = StringField("Were you invited to any interviews?")
     submit = SubmitField("Confirm Changes")
 
 
