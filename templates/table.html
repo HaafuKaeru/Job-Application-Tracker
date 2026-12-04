@@ -15,7 +15,7 @@
   <tbody class="table-group-divider">
     {% for row in table %}
       <tr>
-        <th scope="row"><a href="{{ url_for('data.edit', id=row.id) }}">{{ row.id }}</a></th>
+        <th scope="row"><a href="{{ url_for('data.edit', id=row.id) }}">{{ loop.index }}</a></th>
         <td>{{ row.company }}</td>
         <td>{{ row.role }}</td>
         <td>{{ row.location }}</td>
