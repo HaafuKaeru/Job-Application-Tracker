@@ -1,5 +1,7 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Date, and_
+from sqlalchemy import Date, func
+from sqlalchemy.sql import extract
+from sqlalchemy.engine import Result
 from flask_sqlalchemy import SQLAlchemy
 from date_calculator import DateCalculator
 
@@ -35,18 +37,22 @@ class DataSet:
         # assume if no answer after 6 weeks, submission has been ignored
         self.threshold_day = self.date_class.get_past_date(6, "W")
 
+    def select_where(self, *args, count=False) -> int | Result:
+        query = self.db.session.execute(
+            self.db.select(JobListing).where(
+                *args
+            )
+        )
+        if count:
+            return len(list(query.scalars()))
+        return query
+
     def sort_by(self, sort: str, order: str) -> list[JobListing]:
-        table = []
-        if sort == "company":
-            key = JobListing.company
-        elif sort == "role":
-            key = JobListing.role
-        elif sort == "location":
-            key = JobListing.location
-        else:
-            key = JobListing.date
+        key = getattr(JobListing, sort)
         if order == "desc":
             key = key.desc()
+
+        table = []
         for entry in self.db.session.query(JobListing).order_by(key):
             table.append(entry)
         self.sorted_by = sort
@@ -57,34 +63,41 @@ class DataSet:
         return self.db.session.query(JobListing.id).count()
 
     def count_waiting(self) -> int:
-        results = self.db.session.execute(
-            self.db.select(JobListing)
-            .where(JobListing.interview_invited == "")
-            .where(JobListing.date > self.threshold_day)
+        return self.select_where(
+            JobListing.interview_invited == "",
+            JobListing.date > self.threshold_day,
+            count=True
         )
-        return len(list(results.scalars()))
 
     def count_ghosted(self) -> int:
-        results = self.db.session.execute(
-            self.db.select(JobListing)
-            .where(JobListing.interview_invited == "")
-            .where(JobListing.date < self.threshold_day)
+        return self.select_where(
+            JobListing.interview_invited == "",
+            JobListing.date < self.threshold_day,
+            count=True
         )
-        return len(list(results.scalars()))
 
     def count_cv_rejected(self):
-        results = self.db.session.execute(
-            self.db.select(JobListing)
-            .where(JobListing.interview_invited == "No")
+        return self.select_where(
+            JobListing.interview_invited == "No",
+            count=True
         )
-        return len(list(results.scalars()))
 
     def count_interviews(self) -> int:
-        results = self.db.session.execute(
-            self.db.select(JobListing)
-            .where(JobListing.interview_invited == "Yes")
+        return self.select_where(
+            JobListing.interview_invited == "Yes",
+            count=True
         )
-        return len(list(results.scalars()))
+
+    def count_applications_per(self, period: str) -> list:
+        if period == "month":
+            result = [
+                (
+                    month,
+                    self.db.session.query(JobListing).filter(extract('month', JobListing.date) == month).count()
+                )
+                for month in range(1, 13)
+            ]
+            return result
 
 
 # unique instance used in all modules
