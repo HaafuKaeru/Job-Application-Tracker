@@ -32,6 +32,8 @@ class DataSet:
         self.sorted_by = "date"
         self.sorted_order = "asc"
         self.date_class = DateCalculator()
+        # assume if no answer after 6 weeks, submission has been ignored
+        self.threshold_day = self.date_class.get_past_date(6, "W")
 
     def sort_by(self, sort: str, order: str) -> list[JobListing]:
         table = []
@@ -54,22 +56,35 @@ class DataSet:
     def count_all(self) -> int:
         return self.db.session.query(JobListing.id).count()
 
-    def count_ghosted(self) -> int:
-        threshold_day = self.date_class.get_past_date(6, "W")  # older than 6 weeks = ghosted
+    def count_waiting(self) -> int:
         results = self.db.session.execute(
             self.db.select(JobListing)
             .where(JobListing.interview_invited == "")
-            .where(JobListing.date < threshold_day)
+            .where(JobListing.date > self.threshold_day)
+        )
+        return len(list(results.scalars()))
+
+    def count_ghosted(self) -> int:
+        results = self.db.session.execute(
+            self.db.select(JobListing)
+            .where(JobListing.interview_invited == "")
+            .where(JobListing.date < self.threshold_day)
         )
         return len(list(results.scalars()))
 
     def count_cv_rejected(self):
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == "No")).scalars()
-        return len(list(results))
+        results = self.db.session.execute(
+            self.db.select(JobListing)
+            .where(JobListing.interview_invited == "No")
+        )
+        return len(list(results.scalars()))
 
     def count_interviews(self) -> int:
-        results = self.db.session.execute(self.db.select(JobListing).where(JobListing.interview_invited == "Yes")).scalars()
-        return len(list(results))
+        results = self.db.session.execute(
+            self.db.select(JobListing)
+            .where(JobListing.interview_invited == "Yes")
+        )
+        return len(list(results.scalars()))
 
 
 # unique instance used in all modules

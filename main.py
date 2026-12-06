@@ -25,6 +25,7 @@ with app.app_context():
 def home():
     info = {
         "total": dataset.count_all(),
+        "waiting": dataset.count_waiting(),
         "ghosted": dataset.count_ghosted(),
         "cv_rejected": dataset.count_cv_rejected(),
         "interviews": dataset.count_interviews(),
