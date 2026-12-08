@@ -39,13 +39,16 @@
 </div>
 
 <div class="container px-4 py-5">
-  <h2 class="pb-2 border-bottom">Numbers</h2>
+  <hr/>
   <div class="row row-cols-1 row-cols-md-2 align-items-md-center g-5 py-5">
     <div class="col d-flex flex-column align-items-start gap-2">
       <h2 class="fw-bold text-body-secondary">What's the current status?</h2>
       <p class="text-body-secondary" id="justify">
         My job hunting started in June 2026, with some breaks in between. Unfortunately the job market is not doing
-        super well right now and so far it's been going quite slow...
+        super well right now, and so far it's been going quite slow...
+      </p>
+      <p class="text-body-secondary" id="justify">
+        Head over to the Stats page to see some nice-looking plots!
       </p>
       <a href="{{ url_for('stats') }}" class="btn btn-info btn-lg">
         Open Stats

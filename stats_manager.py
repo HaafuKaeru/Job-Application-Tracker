@@ -50,7 +50,7 @@ def applications_per_month() -> None:
         months = [x[0].split(" ")[0] for x in val[0]]
         counts = [x[1] for x in val[0]]
         ax.bar(months, counts, color=val[1], label=key)
-        ax.legend()
+        # ax.legend()
 
     ax.set_ylabel("Number of Applications")
     ax.set_xlabel("Month of the Year")
