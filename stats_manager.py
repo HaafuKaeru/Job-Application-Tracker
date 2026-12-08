@@ -34,8 +34,9 @@ def config_rc_params(rcparams=None) -> None:
 config_rc_params()
 
 
-def applications_per_month():
-    fig, ax = plt.subplots(figsize=(7,5))
+def applications_per_month() -> None:
+    fig, ax = plt.subplots(figsize=(6,4))
+
     data = dataset.count_applications_per("month")
     bars = {
         '2026': ([], "coral"),
@@ -44,13 +45,50 @@ def applications_per_month():
     for values in data:
         year = values[0].split(" ")[1]
         bars[year][0].append(values)
+
     for key, val in bars.items():
         months = [x[0].split(" ")[0] for x in val[0]]
         counts = [x[1] for x in val[0]]
         ax.bar(months, counts, color=val[1], label=key)
         ax.legend()
+
     ax.set_ylabel("Number of Applications")
     ax.set_xlabel("Month of the Year")
     ax.tick_params("x", rotation=45)
     ax.set_title("Applications Submitted per Month")
     fig.savefig(PLOTS_FOLDER + "a_over_time.png", dpi=800, bbox_inches='tight')
+
+
+def applications_outcomes() -> None:
+    _all = dataset.count_all()
+    waiting = dataset.count_waiting()
+    ghosted = dataset.count_ghosted()
+    cv_rejected = dataset.count_cv_rejected()
+    interviews = dataset.count_interviews()
+
+    fig, ax = plt.subplots(figsize=(6, 3), subplot_kw=dict(aspect="equal"))
+
+    data = [waiting, ghosted, cv_rejected, interviews]
+    labels = [
+        f"Waiting\n{waiting} ({waiting/_all*100:.0f}%)",
+        f"Ghosted\n{ghosted} ({ghosted/_all*100:.0f}%)",
+        f"CV Rejected\n{cv_rejected} ({cv_rejected/_all*100:.0f}%)",
+        f"Interviews\n{interviews} ({interviews/_all*100:.0f}%)",
+    ]
+    colors = ["grey", "mediumslateblue", "tomato", "limegreen"]
+
+    wedges, texts = ax.pie(data, wedgeprops=dict(width=0.5), startangle=-40, colors=colors)
+    kw = dict(arrowprops=dict(arrowstyle="-"), zorder=0, va="center")
+
+    for i, p in enumerate(wedges):
+        ang = (p.theta2 - p.theta1) / 2. + p.theta1
+        y = np.sin(np.deg2rad(ang))
+        x = np.cos(np.deg2rad(ang))
+        horizontalalignment = {-1: "right", 1: "left"}[int(np.sign(x))]
+        connectionstyle = f"angle,angleA=0,angleB={ang}"
+        kw["arrowprops"].update({"connectionstyle": connectionstyle})
+        ax.annotate(labels[i], xy=(x, y), xytext=(1.35 * np.sign(x), 1.4 * y),
+                    horizontalalignment=horizontalalignment, **kw)
+
+    ax.set_title(f"Total Applications: {_all}")
+    fig.savefig(PLOTS_FOLDER + "a_outcomes.png", dpi=800)
