@@ -90,13 +90,12 @@ class DataSet:
 
     def count_applications_per(self, period: str) -> list:
         if period == "month":
-            result = [
-                (
-                    month,
-                    self.db.session.query(JobListing).filter(extract('month', JobListing.date) == month).count()
-                )
-                for month in range(1, 13)
-            ]
+            result = []
+            query = (self.db.session.query(JobListing.date, func.count(JobListing.id))
+                     .group_by(func.strftime("%Y-%m", JobListing.date)).all())
+            for data in query:
+                formatted_month = self.date_class.format_to_str(data[0], "%B %Y")
+                result.append((formatted_month, data[1]))
             return result
 
 

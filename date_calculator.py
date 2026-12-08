@@ -41,3 +41,7 @@ class DateCalculator:
         )
         day = datetime.strptime(str(day), "%Y-%m-%d")
         return day.date()
+
+    @staticmethod
+    def format_to_str(datetime_obj, format: str) -> str:
+        return datetime.strftime(datetime_obj, format)
