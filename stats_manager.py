@@ -5,6 +5,12 @@ from sql import dataset
 
 
 PLOTS_FOLDER = "static/assets/plots/"
+STATUS_AND_COLOURS = {
+    "Waiting": "grey",
+    "Ghosted": "mediumslateblue",
+    "CV Rejected": "tomato",
+    "Interviews": "limegreen",
+}
 
 
 def config_rc_params(rcparams=None) -> None:
@@ -35,7 +41,7 @@ config_rc_params()
 
 
 def applications_per_month() -> None:
-    fig, ax = plt.subplots(figsize=(6,4))
+    fig, ax = plt.subplots(figsize=(7,4))
 
     data = dataset.count_applications_per("month")
     bars = {
@@ -59,7 +65,7 @@ def applications_per_month() -> None:
     fig.savefig(PLOTS_FOLDER + "a_over_time.png", dpi=800, bbox_inches='tight')
 
 
-def applications_outcomes() -> None:
+def applications_status() -> None:
     _all = dataset.count_all()
     waiting = dataset.count_waiting()
     ghosted = dataset.count_ghosted()
@@ -75,9 +81,9 @@ def applications_outcomes() -> None:
         f"CV Rejected\n{cv_rejected} ({cv_rejected/_all*100:.0f}%)",
         f"Interviews\n{interviews} ({interviews/_all*100:.0f}%)",
     ]
-    colors = ["grey", "mediumslateblue", "tomato", "limegreen"]
+    colors = STATUS_AND_COLOURS.values()
 
-    wedges, texts = ax.pie(data, wedgeprops=dict(width=0.5), startangle=-40, colors=colors)
+    wedges, texts = ax.pie(data, wedgeprops=dict(width=0.5), startangle=-40, colors=list(colors))
     kw = dict(arrowprops=dict(arrowstyle="-"), zorder=0, va="center")
 
     for i, p in enumerate(wedges):
@@ -91,4 +97,25 @@ def applications_outcomes() -> None:
                     horizontalalignment=horizontalalignment, **kw)
 
     ax.set_title(f"Total Applications: {_all}")
-    fig.savefig(PLOTS_FOLDER + "a_outcomes.png", dpi=800)
+    fig.savefig(PLOTS_FOLDER + "a_status.png", dpi=800)
+
+
+def applications_per_site() -> None:
+    #TODO: this is broken
+    data = dataset.count_applications_per_site()
+    from pprint import pprint
+    pprint(data)
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+
+    for status in list(STATUS_AND_COLOURS.keys()):
+        bar_labels = list(data.keys())
+        counts = [_dict[status] for _dict in data.values()]
+        ax.bar(bar_labels, counts, color=STATUS_AND_COLOURS[status], label=status)
+        ax.legend()
+
+    ax.set_ylabel("Number of Applications")
+    ax.set_xlabel("Job Posting Website")
+    ax.tick_params("x", rotation=45)
+    ax.set_title("Applications Per Website")
+    fig.savefig(PLOTS_FOLDER + "a_per_site.png", dpi=800, bbox_inches='tight')

@@ -3,7 +3,7 @@ from flask_bootstrap import Bootstrap5
 from sql import dataset
 from data_manager import data
 from tools_manager import tools
-from stats_manager import applications_per_month, applications_outcomes
+from stats_manager import applications_per_month, applications_status, applications_per_site
 
 
 app = Flask(__name__)
@@ -37,7 +37,8 @@ def home():
 @app.route("/stats")
 def stats():
     applications_per_month()
-    applications_outcomes()
+    applications_status()
+    applications_per_site()
     return render_template("stats.html")
 
 

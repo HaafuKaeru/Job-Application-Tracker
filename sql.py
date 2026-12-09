@@ -1,6 +1,5 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import Date, func
-from sqlalchemy.sql import extract
 from sqlalchemy.engine import Result
 from flask_sqlalchemy import SQLAlchemy
 from date_calculator import DateCalculator
@@ -97,6 +96,33 @@ class DataSet:
                 formatted_month = self.date_class.format_to_str(data[0], "%B %Y")
                 result.append((formatted_month, data[1]))
             return result
+
+    def count_applications_per_site(self) -> dict:
+        queries = [
+            ("Waiting", self.db.session.query(JobListing.site, func.count(JobListing.id))
+                 .where(JobListing.interview_invited == "", JobListing.date > self.threshold_day)
+                 .group_by(JobListing.site).all()),
+            ("Ghosted", self.db.session.query(JobListing.site, func.count(JobListing.id))
+                 .where(JobListing.interview_invited == "", JobListing.date < self.threshold_day)
+                 .group_by(JobListing.site).all()),
+            ("CV Rejected", self.db.session.query(JobListing.site, func.count(JobListing.id))
+                 .where(JobListing.interview_invited == "No")
+                 .group_by(JobListing.site).all()),
+            ("Interviews", self.db.session.query(JobListing.site, func.count(JobListing.id))
+                 .where(JobListing.interview_invited == "Yes")
+                 .group_by(JobListing.site).all()),
+        ]
+
+        result = {
+            q[0]: {t[0]: 0 for t in queries} for q in self.db.session.query(JobListing.site)
+        }
+        for label, query in queries:
+            for site, site_data in result.items():
+                for data in query:
+                    if data[0] == site:
+                        site_data.update({label: data[1]})
+
+        return result
 
 
 # unique instance used in all modules
