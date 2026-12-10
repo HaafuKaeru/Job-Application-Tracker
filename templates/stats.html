@@ -22,7 +22,7 @@
         <div class="row">
           <div class="col align-self-center">
             <p class="lead">
-              This figure shows the number of applications submitted per month.
+              This figure shows the number of applications submitted per month. <br/><br/>
               Since September, I was able to dedicate more time into job hunting, which is why there is an increase in
               the submission rate.
             </p>
@@ -42,22 +42,23 @@
         </h2>
         <div class="row">
           <div class="col">
-            <img src="{{ url_for('static', filename='assets/plots/a_status.png') }}" style="width: 800px; height: auto;"/>
+            <img src="{{ url_for('static', filename='assets/plots/a_status.png') }}" style="width: 500px; height: auto;"/>
           </div>
           <div class="col align-self-center">
             <p class="lead">
-              Here is an analysis of the current application status.
+              Here is an analysis of the current application status. <br/><br/>
               Submissions older than 6 weeks are considered ghosted.
-            </p>
-            <p class="lead">
-              No offers have been received so far.
+              After this threshold period, it seems like there is an almost 50/50 chance that the application will
+              get rejected.
+              However, this a quite arbitrary information because reply times of companies span a very broad spectrum,
+              with some of them replying in hours, and some replying after 3 months. This means that even applications
+              that are marked as ghosted might still slide back into "CV Rejected" after the 6 weeks period has passed.
             </p>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
   <div class="row my-4">
     <div class="col">
       <div class="container p-5 bg-body-tertiary rounded-3">
@@ -67,8 +68,10 @@
         <div class="row">
           <div class="col align-self-center">
             <p class="lead">
-              All applications sorted by website used to apply. "Direct" means that no job posting website was used
-              and the application was submitted directly at the company website.
+              All applications grouped by the job posting website used to apply. <br/><br/>
+              "Direct" means that the application was submitted directly in the company careers site.
+              Making a direct application seems to generate more responses than the LinkedIn applications, most of which
+              get ignored (ghosted).
             </p>
           </div>
           <div class="col">

@@ -37,12 +37,11 @@ def config_rc_params(rcparams=None) -> None:
     for key, value in rcps.items():
         mpl.rcParams[key] = value
 
+
 config_rc_params()
 
 
 def applications_per_month() -> None:
-    fig, ax = plt.subplots(figsize=(7,4))
-
     data = dataset.count_applications_per("month")
     bars = {
         '2026': ([], "coral"),
@@ -51,6 +50,8 @@ def applications_per_month() -> None:
     for values in data:
         year = values[0].split(" ")[1]
         bars[year][0].append(values)
+
+    fig, ax = plt.subplots(figsize=(7,4))
 
     for key, val in bars.items():
         months = [x[0].split(" ")[0] for x in val[0]]
@@ -67,55 +68,47 @@ def applications_per_month() -> None:
 
 def applications_status() -> None:
     _all = dataset.count_all()
-    waiting = dataset.count_waiting()
-    ghosted = dataset.count_ghosted()
-    cv_rejected = dataset.count_cv_rejected()
-    interviews = dataset.count_interviews()
-
-    fig, ax = plt.subplots(figsize=(6, 3), subplot_kw=dict(aspect="equal"))
-
-    data = [waiting, ghosted, cv_rejected, interviews]
-    labels = [
-        f"Waiting\n{waiting} ({waiting/_all*100:.0f}%)",
-        f"Ghosted\n{ghosted} ({ghosted/_all*100:.0f}%)",
-        f"CV Rejected\n{cv_rejected} ({cv_rejected/_all*100:.0f}%)",
-        f"Interviews\n{interviews} ({interviews/_all*100:.0f}%)",
+    data = [
+        dataset.count_waiting(),
+        dataset.count_ghosted(),
+        dataset.count_cv_rejected(),
+        dataset.count_interviews(),
     ]
+
+    fig, ax = plt.subplots(figsize=(4, 4), subplot_kw=dict(aspect="equal"))
+    labels = STATUS_AND_COLOURS.keys()
     colors = STATUS_AND_COLOURS.values()
 
-    wedges, texts = ax.pie(data, wedgeprops=dict(width=0.5), startangle=-40, colors=list(colors))
-    kw = dict(arrowprops=dict(arrowstyle="-"), zorder=0, va="center")
-
-    for i, p in enumerate(wedges):
-        ang = (p.theta2 - p.theta1) / 2. + p.theta1
-        y = np.sin(np.deg2rad(ang))
-        x = np.cos(np.deg2rad(ang))
-        horizontalalignment = {-1: "right", 1: "left"}[int(np.sign(x))]
-        connectionstyle = f"angle,angleA=0,angleB={ang}"
-        kw["arrowprops"].update({"connectionstyle": connectionstyle})
-        ax.annotate(labels[i], xy=(x, y), xytext=(1.35 * np.sign(x), 1.4 * y),
-                    horizontalalignment=horizontalalignment, **kw)
+    wedge_width = 0.5
+    wedges, _, percentages = ax.pie(
+        data,
+        wedgeprops=dict(width=wedge_width),
+        startangle=-40,
+        colors=list(colors),
+        autopct='%1.1f%%',
+        pctdistance=wedge_width*1.5,
+        labels=list(labels)
+    )
 
     ax.set_title(f"Total Applications: {_all}")
     fig.savefig(PLOTS_FOLDER + "a_status.png", dpi=800)
 
 
 def applications_per_site() -> None:
-    #TODO: this is broken
     data = dataset.count_applications_per_site()
-    from pprint import pprint
-    pprint(data)
 
     fig, ax = plt.subplots(figsize=(7, 4))
+    bottom = np.zeros(len(data.keys()))
 
     for status in list(STATUS_AND_COLOURS.keys()):
         bar_labels = list(data.keys())
-        counts = [_dict[status] for _dict in data.values()]
-        ax.bar(bar_labels, counts, color=STATUS_AND_COLOURS[status], label=status)
+        counts = np.array([_dict[status] for _dict in data.values()])
+        ax.bar(bar_labels, counts, color=STATUS_AND_COLOURS[status], label=status, bottom=bottom)
         ax.legend()
+        bottom += counts
 
     ax.set_ylabel("Number of Applications")
     ax.set_xlabel("Job Posting Website")
     ax.tick_params("x", rotation=45)
-    ax.set_title("Applications Per Website")
+    ax.set_title("Applications per Website")
     fig.savefig(PLOTS_FOLDER + "a_per_site.png", dpi=800, bbox_inches='tight')
