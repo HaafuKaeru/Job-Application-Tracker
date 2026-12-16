@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 from flask_bootstrap import Bootstrap5
 from sql import dataset
 from data_manager import data
@@ -11,6 +11,7 @@ app.register_blueprint(data)
 app.register_blueprint(tools)
 app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///job-listings.db'
+app.config["UPLOAD_FOLDER"] = "instance/export/"
 
 Bootstrap5(app)
 db = dataset.db

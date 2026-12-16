@@ -1,4 +1,4 @@
-from flask import Blueprint, redirect, url_for, render_template, request
+from flask import Blueprint, redirect, url_for, render_template, request, send_from_directory, current_app
 from sql import JobListing, dataset
 from date_calculator import DateCalculator
 from forms import ImportCSV
@@ -61,11 +61,10 @@ def tools_page():
 @tools.route("/tools/export-to-csv")
 def export_to_csv():
     today = DateCalculator().get_date()
-    # export to Downloads folder in windows
-    downloads_dir = str(pathlib.Path.home() / "Downloads")
-    filename = downloads_dir + f"\Job-Applications-Data-{today}.csv"
-    write_into_csv(filename)
-    return redirect(url_for("tools.tools_page"))
+    path = current_app.config["UPLOAD_FOLDER"]
+    filename = f"Job-Applications-Data-{today}.csv"
+    write_into_csv(path + filename)
+    return send_from_directory(path, filename, as_attachment=True)
 
 
 @tools.route("/tools/import-from-csv", methods=['POST'])
