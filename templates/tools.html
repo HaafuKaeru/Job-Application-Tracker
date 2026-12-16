@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from 'bootstrap5/form.html' import render_form %}
+{% from 'bootstrap5/form.html' import render_form_row %}
 
 {% block title %}
   Tools
@@ -34,12 +34,11 @@
         <p class="lead">
           Copy data from a valid csv file to the database. <br>
         </p>
-        <div class="row">
-          <div class="col">
-            <!--put file selector and submit button on same row and increase button size-->
-            {{ render_form(import_form, action=url_for('tools.import_from_csv'), novalidate=True) }}
-          </div>
-        </div>
+        <form action="{{ url_for('tools.import_from_csv') }}" method="post" novalidate>
+          {{ import_form.csrf_token() }}
+          {{ render_form_row([import_form.file], col_class_default ="col-6") }}
+          {{ render_form_row([import_form.submit], button_size='lg') }}
+        </form>
       </div>
     </div>
   </div>
