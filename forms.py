@@ -13,7 +13,7 @@ class AutoEntry(FlaskForm):
 class ManualEntry(FlaskForm):
 
     location_choices = ["Glasgow", "Edinburgh", "Remote", "Unspecified"]
-    website_choices = ["Direct", "Indeed"]
+    website_choices = ["Direct", "Indeed", "s1jobs"]
 
     company = StringField("Company Name", validators=[InputRequired()])
     role = StringField("Role Title", validators=[InputRequired()])
